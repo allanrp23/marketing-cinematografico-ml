@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketing Cinematográfico con ML</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS para el estilo de la aplicación */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        .container {
+            background-color: #161b22;
+            padding: 3rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            max-width: 800px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .header {
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #58a6ff;
+            margin: 0;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #8b949e;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #c9d1d9;
+        }
+
+        .choice-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .choice-card {
+            background-color: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .choice-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.5);
+            border-color: #58a6ff;
+        }
+
+        .choice-card img {
+            width: 100%;
+            height: auto;
+            max-width: 150px;
+            border-radius: 0.5rem;
+            object-fit: cover;
+        }
+
+        .choice-card .label {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #c9d1d9;
+            text-align: center;
+        }
+        
+        #question-area {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            width: 100%;
+        }
+
+        #result-area {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            text-align: center;
+        }
+
+        #result-area img {
+            max-width: 300px;
+            width: 100%;
+            height: auto;
+            border-radius: 0.75rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        #result-area h2 {
+            font-size: 2rem;
+            color: #58a6ff;
+            margin: 0;
+        }
+
+        #result-area p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0;
+        }
+
+        #play-again-btn {
+            background-color: #58a6ff;
+            color: #0d1117;
+            border: none;
+            padding: 0.75rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        #play-again-btn:hover {
+            background-color: #79c0ff;
+            transform: translateY(-2px);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <h1>Marketing Cinematográfico con Machine Learning</h1>
+            <p>Descubre tu afinidad de superhéroe y entiende cómo el ML segmenta la audiencia.</p>
+        </header>
+
+        <!-- Inicio de la aplicación -->
+        <div id="start-area" class="fade-in">
+            <div class="section-title">Elige tu universo cinematográfico para empezar:</div>
+            <div id="universe-choices" class="choice-grid">
+                <div class="choice-card" onclick="startQuiz('marvel')">
+                    <img src="static/logo_marvel.gif" alt="Universo Marvel">
+                    <span class="label">Universo Marvel</span>
+                </div>
+                <div class="choice-card" onclick="startQuiz('xmen')">
+                    <img src="static/logo_xmen.gif" alt="Universo X-Men">
+                    <span class="label">Universo X-Men</span>
+                </div>
+                <div class="choice-card" onclick="startQuiz('fantastic4')">
+                    <img src="static/logo_4f.gif" alt="Los 4 Fantásticos">
+                    <span class="label">Los 4 Fantásticos</span>
+                </div>
+                <div class="choice-card" onclick="startQuiz('guardians')">
+                    <img src="static/logo_guardianes.gif" alt="Guardianes de la Galaxia">
+                    <span class="label">Guardianes de la Galaxia</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Área del Quiz (inicialmente oculta) -->
+        <div id="question-area">
+            <h2 id="question-text" class="section-title"></h2>
+            <div id="answers" class="choice-grid"></div>
+        </div>
+
+        <!-- Área del Resultado (inicialmente oculta) -->
+        <div id="result-area">
+            <img id="result-image" src="" alt="Superhéroe">
+            <h2 id="result-title"></h2>
+            <p id="result-description"></p>
+            <button id="play-again-btn" onclick="resetQuiz()">Volver a Jugar</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Lógica de JavaScript para el quiz
+
+        // Definición de las preguntas, respuestas y su puntuación para cada superhéroe
+        const quizData = {
+            'marvel': [
+                {
+                    question: "¿Qué superpoder prefieres?",
+                    answers: [
+                        { text: "Tecnología avanzada", hero: "iron_man" },
+                        { text: "Fuerza sobrehumana", hero: "hulk" },
+                        { text: "Habilidades de combate", hero: "black_widow" },
+                        { text: "Poderes místicos", hero: "wanda_maximoff" }
+                    ]
+                },
+                {
+                    question: "¿Qué arma elegirías?",
+                    answers: [
+                        { text: "Un martillo mágico", hero: "thor" },
+                        { text: "Arco y flecha", hero: "hawkeye" },
+                        { text: "Un escudo indestructible", hero: "captain_america" },
+                        { text: "Un guantelete tecnológico", hero: "iron_man" }
+                    ]
+                }
+            ],
+            'guardians': [
+                {
+                    question: "¿Qué rol te gusta en un equipo?",
+                    answers: [
+                        { text: "El líder carismático", hero: "star_lord" },
+                        { text: "El músculo del grupo", hero: "drax" },
+                        { text: "El genio tecnológico", hero: "rocket_raccoon" },
+                        { text: "El corazón del equipo", hero: "groot" }
+                    ]
+                },
+                {
+                    question: "¿Qué prefieres hacer en tu tiempo libre?",
+                    answers: [
+                        { text: "Escuchar música de los 80s", hero: "star_lord" },
+                        { text: "Entrenar para ser el mejor guerrero", hero: "gamora" },
+                        { text: "Desarmar y construir cosas", hero: "rocket_raccoon" },
+                        { text: "Pasar tiempo con amigos", hero: "groot" }
+                    ]
+                }
+            ],
+            'xmen': [
+                {
+                    question: "¿Qué tipo de poder mental te atrae?",
+                    answers: [
+                        { text: "Control de mentes", hero: "professor_x" },
+                        { text: "Manipulación de metales", hero: "magneto" },
+                        { text: "Telequinesis y telepatía", hero: "jean_grey" },
+                        { text: "Control del clima", hero: "storm" }
+                    ]
+                },
+                {
+                    question: "¿Cómo resolverías un conflicto?",
+                    answers: [
+                        { text: "Con un enfoque más humano", hero: "professor_x" },
+                        { text: "Con la fuerza y la agresividad", hero: "wolverine" },
+                        { text: "Con el poder de la naturaleza", hero: "storm" },
+                        { text: "Con la brutalidad, si es necesario", hero: "magneto" }
+                    ]
+                }
+            ],
+            'fantastic4': [
+                {
+                    question: "¿Qué habilidad te parece más útil?",
+                    answers: [
+                        { text: "Elasticidad y flexibilidad", hero: "mr_fantastic" },
+                        { text: "Invisibilidad y campos de fuerza", hero: "invisible_woman" },
+                        { text: "Superfuerza y piel de roca", hero: "the_thing" },
+                        { text: "Manipulación del fuego", hero: "human_torch" }
+                    ]
+                },
+                {
+                    question: "¿Cuál es tu rol en el equipo?",
+                    answers: [
+                        { text: "El cerebro, resolviendo problemas", hero: "mr_fantastic" },
+                        { text: "El que mantiene al equipo unido", hero: "invisible_woman" },
+                        { text: "El corazón y el músculo", hero: "the_thing" },
+                        { text: "El espíritu libre y la chispa", hero: "human_torch" }
+                    ]
+                }
+            ]
+        };
+
+        // Definición de los resultados finales y sus "descripciones de ML"
+        const results = {
+            'iron_man': {
+                name: 'Iron Man',
+                image: 'static/iron_man.gif',
+                description: 'Eres un "Algoritmo de Recomendación". Analizas la data de tu entorno (armadura) para tomar la mejor decisión en el campo de batalla, optimizando tu fuerza y eficiencia.'
+            },
+            'hulk': {
+                name: 'Hulk',
+                image: 'static/hulk.gif',
+                description: 'Eres un "Modelo de Agrupamiento". Te transformas y adaptas tu fuerza según el nivel de amenaza. Es como agrupar los datos de un problema para aplicar la mejor solución a cada grupo.'
+            },
+            'black_widow': {
+                name: 'Black Widow',
+                image: 'static/black_widow.gif',
+                description: 'Eres un "Análisis de Datos". Utilizas tu inteligencia y habilidades de combate para identificar los puntos débiles de tu oponente, lo que te permite predecir sus movimientos y anticiparte.'
+            },
+            'wanda_maximoff': {
+                name: 'Bruja Escarlata',
+                image: 'static/wanda_maximoff.gif',
+                description: 'Eres un "Generador de Lenguaje Natural". Eres capaz de crear y manipular la realidad a tu gusto, de manera similar a cómo un algoritmo genera textos o imágenes coherentes a partir de una idea.'
+            },
+            'thor': {
+                name: 'Thor',
+                image: 'static/thor.gif',
+                description: 'Eres un "Modelo de Clasificación". Tu juicio es infalible a la hora de determinar si alguien es digno o no de levantar tu martillo, clasificando entre los justos y los malvados.'
+            },
+            'hawkeye': {
+                name: 'Hawkeye',
+                image: 'static/hawkeye.gif',
+                description: 'Eres un "Análisis Predictivo". Con tu habilidad, anticipas dónde estará tu objetivo, lanzando la flecha antes de que este llegue. Es como un modelo que predice un resultado basándose en datos anteriores.'
+            },
+            'captain_america': {
+                name: 'Capitán América',
+                image: 'static/captain_america.gif',
+                description: 'Eres el "Liderazgo de un Modelo de Machine Learning". No tienes superpoderes, pero tu liderazgo e inteligencia se antepone a la fuerza bruta, un modelo que guía y lidera a todos.'
+            },
+            'star_lord': {
+                name: 'Star Lord',
+                image: 'static/star_lord.gif',
+                description: 'Eres el "Análisis de sentimientos". Sabes cómo motivar a tu equipo, y tu carisma es la clave para llegar a su corazón, del mismo modo, un modelo analiza el sentimiento de la audiencia.'
+            },
+            'drax': {
+                name: 'Drax',
+                image: 'static/drax.gif',
+                description: 'Eres la "Validación del Modelo". Tu fuerza es directa y al pie de la letra, no dejas nada a la imaginación. Un modelo de validación es similar, verifica la precisión del algoritmo.'
+            },
+            'rocket_raccoon': {
+                name: 'Rocket Raccoon',
+                image: 'static/rocket_raccoon.gif',
+                description: 'Eres el "Diseño y Construcción de Modelos". Tu creatividad y conocimientos de tecnología permiten desarrollar nuevas estrategias para las batallas, lo que te hace un modelo de ML por sí mismo.'
+            },
+            'groot': {
+                name: 'Groot',
+                image: 'static/groot.gif',
+                description: 'Eres el "Lenguaje de Programación". Aunque solo dices una frase, eres la base para que los demás puedan hacer sus funciones. Eres el lenguaje que le da vida a la aplicación.'
+            },
+            'gamora': {
+                name: 'Gamora',
+                image: 'static/gamora.gif',
+                description: 'Eres "Clasificación binaria". Eres la mujer más peligrosa del universo o la mejor de tus aliados. Solo hay dos opciones para ti: un 0 o un 1, sin puntos intermedios.'
+            },
+            'professor_x': {
+                name: 'Profesor X',
+                image: 'static/professor_x.gif',
+                description: 'Eres un "Algoritmo de Agrupamiento". Usas tu poder para encontrar a otros mutantes alrededor del mundo. Así un algoritmo agrupa datos similares, como a los mutantes que viven juntos.'
+            },
+            'magneto': {
+                name: 'Magneto',
+                image: 'static/magneto.gif',
+                description: 'Eres la "Regresión Logística". Con tu poder, manipulas a tu gusto los metales a tu alrededor, creando caos o orden. Un modelo de regresión toma datos para un resultado binario (caos o paz).'
+            },
+            'jean_grey': {
+                name: 'Jean Grey',
+                image: 'static/jean_grey.gif',
+                description: 'Eres el "Deep Learning". Posees una de las mentes más poderosas y complejas del universo, del mismo modo, un modelo de deep learning es la más compleja del machine learning.'
+            },
+            'storm': {
+                name: 'Storm',
+                image: 'static/storm.gif',
+                description: 'Eres un "Modelo de Serie de Tiempo". Tu control del clima te permite predecir el futuro o cambiarlo. Del mismo modo, un modelo de serie de tiempo utiliza datos de series anteriores para predecir un resultado.'
+            },
+            'wolverine': {
+                name: 'Wolverine',
+                image: 'static/wolverine.gif',
+                description: 'Eres el "Back Propagation". Tu poder de regeneración te permite recuperarte de heridas y fallos. De forma similar, un modelo se autoajusta para corregir sus errores con cada iteración.'
+            },
+            'mr_fantastic': {
+                name: 'Mr. Fantástico',
+                image: 'static/mr_fantastic.gif',
+                description: 'Eres un "Modelo de Pre-procesamiento". Tu intelecto te permite analizar situaciones de forma flexible. Este proceso es similar a cómo un algoritmo organiza los datos de entrada para un mejor análisis.'
+            },
+            'invisible_woman': {
+                name:  'Mujer Invisible',
+                image: 'static/invisible_woman.gif',
+                description: 'Eres la "Detección de Anomalias". Con tu habilidad, creas campos de fuerza para proteger a tu equipo. Un modelo de detección de anomalías encuentra patrones inusuales o fallos en los datos.'
+            },
+            'the_thing': {
+                name: 'La Cosa',
+                image: 'static/the_thing.gif',
+                description: 'Eres el "Conjunto de datos de entrenamiento". Tu fuerza y resiliencia son la base para un buen combate. De la misma manera, un buen modelo de entrenamiento requiere de un conjunto de datos grande y confiable.'
+            },
+            'human_torch': {
+                name: 'Antorcha Humana',
+                image: 'static/human_torch.gif',
+                description: 'Eres el "Análisis de Fuego". Tu poder te hace destacar sobre los demás, de forma similar a como un buen análisis de datos de tu modelo resalta patrones importantes para tu negocio.'
+            }
+        };
+        
+
+        let currentUniverse = '';
+        let currentQuestionIndex = 0;
+        let scores = {};
+
+        const startArea = document.getElementById('start-area');
+        const questionArea = document.getElementById('question-area');
+        const questionText = document.getElementById('question-text');
+        const answersContainer = document.getElementById('answers');
+        const resultArea = document.getElementById('result-area');
+        const resultImage = document.getElementById('result-image');
+        const resultTitle = document.getElementById('result-title');
+        const resultDescription = document.getElementById('result-description');
+
+        function startQuiz(universe) {
+            currentUniverse = universe;
+            currentQuestionIndex = 0;
+            scores = {};
+
+            const heroesInUniverse = quizData[currentUniverse].flatMap(q => q.answers.map(a => a.hero));
+            heroesInUniverse.forEach(hero => {
+                scores[hero] = 0;
+            });
+
+            startArea.style.display = 'none';
+            questionArea.style.display = 'flex';
+            questionArea.classList.add('fade-in');
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestionIndex < quizData[currentUniverse].length) {
+                const currentQuestion = quizData[currentUniverse][currentQuestionIndex];
+                questionText.textContent = currentQuestion.question;
+                answersContainer.innerHTML = '';
+
+                currentQuestion.answers.forEach(answer => {
+                    const card = document.createElement('div');
+                    card.classList.add('choice-card');
+                    card.innerHTML = `<span class="label">${answer.text}</span>`;
+                    card.onclick = () => selectAnswer(answer.hero);
+                    answersContainer.appendChild(card);
+                });
+            } else {
+                showResult();
+            }
+        }
+
+        function selectAnswer(hero) {
+            scores[hero] = (scores[hero] || 0) + 1;
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function showResult() {
+            questionArea.style.display = 'none';
+            resultArea.style.display = 'flex';
+            resultArea.classList.add('fade-in');
+
+            let topHero = '';
+            let maxScore = -1;
+
+            for (const hero in scores) {
+                if (scores[hero] > maxScore) {
+                    maxScore = scores[hero];
+                    topHero = hero;
+                }
+            }
+            
+            const tiedHeroes = Object.keys(scores).filter(hero => scores[hero] === maxScore);
+            const finalHero = tiedHeroes[Math.floor(Math.random() * tiedHeroes.length)];
+
+            const result = results[finalHero];
+            resultImage.src = result.image;
+            resultTitle.textContent = result.name;
+            resultDescription.textContent = `¡Felicidades, te identificas con ${result.name}! En el contexto de Machine Learning, esto significa que... ${result.description}`;
+        }
+
+        function resetQuiz() {
+            startArea.style.display = 'flex';
+            startArea.classList.add('fade-in');
+            questionArea.style.display = 'none';
+            resultArea.style.display = 'none';
+            currentUniverse = '';
+            currentQuestionIndex = 0;
+            scores = {};
+        }
+
+    </script>
+</body>
+</html>
