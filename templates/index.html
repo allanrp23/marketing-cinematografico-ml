@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Superhéroes Marvel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    
+    <div class="full-screen-title">
+        <h1>Marketing Cinematográfico con Machine Learning</h1>
+    </div>
+
+    <div class="container">
+        <header>
+            <img id="dynamic-logo" src="{{ url_for('static', filename='logo_marvel.gif') }}" alt="Logo de Marvel" class="marvel-logo">
+        </header>
+
+        <main id="quiz-app">
+
+            <div id="category-section">
+                <p class="intro-text">Con la ayuda de Machine Learning, descubre qué superhéroe eres.</p>
+                <p>¿A qué equipo te gustaría unirte?</p>
+                <div class="category-buttons">
+                    {% for category in categories %}
+                        <button class="category-btn" data-category="{{ category }}">{{ category }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div id="quiz-section" class="hidden">
+                <p id="question-text"></p>
+                <div id="options-container" class="options"></div>
+            </div>
+
+            <div id="loading" class="hidden">
+                <div class="spinner"></div>
+                <p>Calculando tu superhéroe...</p>
+            </div>
+
+            <div id="results" class="hidden">
+                <h2>¡Eres <span id="heroName"></span>!</h2>
+                <img id="heroImage" src="" alt="Tu superhéroe" class="hero-image hidden">
+                <div id="ml-dialogue" class="dialogue-box">
+                    <p id="ml-definition-text"></p>
+                </div>
+            </div>
+
+            <button id="restartBtn" class="hidden">Jugar de Nuevo</button>
+        </main>
+    </div>
+    
+    <footer>
+        <p>Derechos de autor &copy; Allan Rodriguez Machine Learning</p>
+    </footer>
+
+    <script>
+        const quizApp = document.getElementById('quiz-app');
+        const categorySection = document.getElementById('category-section');
+        const quizSection = document.getElementById('quiz-section');
+        const loadingDiv = document.getElementById('loading');
+        const resultsDiv = document.getElementById('results');
+        const restartBtn = document.getElementById('restartBtn');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const heroNameSpan = document.getElementById('heroName');
+        const heroImage = document.getElementById('heroImage');
+        const dynamicLogo = document.getElementById('dynamic-logo');
+        const mlDefinitionText = document.getElementById('ml-definition-text');
+
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+
+        // Mapeo de nombres de héroes de inglés a español para la interfaz
+        const heroNameTranslations = {
+            "Iron Man": "Iron Man",
+            "Captain America": "Capitán América",
+            "Thor": "Thor",
+            "Hulk": "Hulk",
+            "Black Widow": "Viuda Negra",
+            "Wanda Maximoff": "Wanda Maximoff",
+            "Hawkeye": "Ojo de Halcón",
+            "Star-Lord": "Star-Lord",
+            "Gamora": "Gamora",
+            "Drax": "Drax",
+            "Rocket Raccoon": "Rocket Raccoon",
+            "Groot": "Groot",
+            "Wolverine": "Wolverine",
+            "Professor X": "Profesor X",
+            "Magneto": "Magneto",
+            "Jean Grey": "Jean Grey",
+            "Storm": "Tormenta",
+            "Mr. Fantastic": "Señor Fantástico",
+            "Invisible Woman": "Mujer Invisible",
+            "Human Torch": "Antorcha Humana",
+            "The Thing": "La Cosa"
+        };
+        
+        // Mapeo de nombres de héroes (claves en inglés) a los archivos GIF (nombres en inglés)
+        const heroImages = {
+            "Iron Man": "{{ url_for('static', filename='iron_man.gif') }}",
+            "Captain America": "{{ url_for('static', filename='captain_america.gif') }}",
+            "Thor": "{{ url_for('static', filename='thor.gif') }}",
+            "Hulk": "{{ url_for('static', filename='hulk.gif') }}",
+            "Black Widow": "{{ url_for('static', filename='black_widow.gif') }}",
+            "Wanda Maximoff": "{{ url_for('static', filename='wanda_maximoff.gif') }}",
+            "Hawkeye": "{{ url_for('static', filename='hawkeye.gif') }}",
+            "Star-Lord": "{{ url_for('static', filename='star_lord.gif') }}",
+            "Gamora": "{{ url_for('static', filename='gamora.gif') }}",
+            "Drax": "{{ url_for('static', filename='drax.gif') }}",
+            "Rocket Raccoon": "{{ url_for('static', filename='rocket_raccoon.gif') }}",
+            "Groot": "{{ url_for('static', filename='groot.gif') }}",
+            "Wolverine": "{{ url_for('static', filename='wolverine.gif') }}",
+            "Professor X": "{{ url_for('static', filename='professor_x.gif') }}",
+            "Magneto": "{{ url_for('static', filename='magneto.gif') }}",
+            "Jean Grey": "{{ url_for('static', filename='jean_grey.gif') }}",
+            "Storm": "{{ url_for('static', filename='storm.gif') }}",
+            "Mr. Fantastic": "{{ url_for('static', filename='mr_fantastic.gif') }}",
+            "Invisible Woman": "{{ url_for('static', filename='invisible_woman.gif') }}",
+            "Human Torch": "{{ url_for('static', filename='human_torch.gif') }}",
+            "The Thing": "{{ url_for('static', filename='the_thing.gif') }}"
+        };
+
+        const categoryAssets = {
+            "Vengadores": {
+                "background": "{{ url_for('static', filename='fondo_vengadores.gif') }}",
+                "logo": "{{ url_for('static', filename='logo_marvel.gif') }}"
+            },
+            "Guardianes de la Galaxia": {
+                "background": "{{ url_for('static', filename='fondo_guardianes.gif') }}",
+                "logo": "{{ url_for('static', filename='logo_guardianes.gif') }}"
+            },
+            "Mutantes": {
+                "background": "{{ url_for('static', filename='fondo_xmen.gif') }}",
+                "logo": "{{ url_for('static', filename='logo_xmen.gif') }}"
+            },
+            "Cuatro Fantásticos": {
+                "background": "{{ url_for('static', filename='fondo_4f.gif') }}",
+                "logo": "{{ url_for('static', filename='logo_4f.gif') }}"
+            }
+        };
+
+        const initialBackgroundGifs = [
+            '{{ url_for("static", filename="fondo_vengadores.gif") }}',
+            '{{ url_for("static", filename="fondo_guardianes.gif") }}',
+            '{{ url_for("static", filename="fondo_xmen.gif") }}',
+            '{{ url_for("static", filename="fondo_4f.gif") }}'
+        ];
+        let currentGifIndex = 0;
+        let backgroundInterval;
+
+        function setInitialBackgroundLoop() {
+            // Muestra el primer fondo inmediatamente
+            document.body.style.backgroundImage = `url('${initialBackgroundGifs[0]}')`;
+            currentGifIndex = 0;
+
+            function cycleBackgroundGif() {
+                currentGifIndex = (currentGifIndex + 1) % initialBackgroundGifs.length;
+                document.body.style.backgroundImage = `url('${initialBackgroundGifs[currentGifIndex]}')`;
+            }
+            backgroundInterval = setInterval(cycleBackgroundGif, 3000);
+        }
+
+        function stopBackgroundLoop() {
+            clearInterval(backgroundInterval);
+        }
+
+        function updateUI(category) {
+            stopBackgroundLoop();
+            const assets = categoryAssets[category];
+            document.body.style.backgroundImage = `url('${assets.background}')`;
+            dynamicLogo.src = assets.logo;
+        }
+
+        function showQuestion() {
+            const currentQuestion = questions[currentQuestionIndex];
+            questionText.textContent = currentQuestion.pregunta;
+            optionsContainer.innerHTML = '';
+            currentQuestion.opciones.forEach(option => {
+                const button = document.createElement('button');
+                button.classList.add('option-btn');
+                button.textContent = option.texto;
+                button.dataset.hero = option.valor;
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        async function startQuiz(category) {
+            updateUI(category);
+            try {
+                const response = await fetch(`/get_questions/${category}`);
+                questions = await response.json();
+                currentQuestionIndex = 0;
+                userAnswers = [];
+                categorySection.classList.add('hidden');
+                quizSection.classList.remove('hidden');
+                showQuestion();
+            } catch (error) {
+                console.error("Error al cargar las preguntas:", error);
+                alert("Error al cargar las preguntas. Intenta de nuevo.");
+            }
+        }
+
+        optionsContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('option-btn')) {
+                const hero = e.target.dataset.hero;
+                userAnswers.push({ hero });
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion();
+                } else {
+                    endQuiz();
+                }
+            }
+        });
+
+        async function endQuiz() {
+            quizSection.classList.add('hidden');
+            loadingDiv.classList.remove('hidden');
+
+            try {
+                const response = await fetch('/predict_hero', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ answers: userAnswers })
+                });
+                const data = await response.json();
+                loadingDiv.classList.add('hidden');
+
+                const heroSpanishName = heroNameTranslations[data.hero] || data.hero;
+                heroNameSpan.textContent = heroSpanishName;
+                
+                if (heroImages[data.hero]) {
+                    heroImage.src = heroImages[data.hero];
+                    heroImage.classList.remove('hidden');
+                } else {
+                    heroImage.classList.add('hidden');
+                }
+                
+                mlDefinitionText.textContent = data.ml_definition;
+
+                resultsDiv.classList.remove('hidden');
+                restartBtn.classList.remove('hidden');
+
+            } catch (error) {
+                console.error("Error al predecir el superhéroe:", error);
+                loadingDiv.classList.add('hidden');
+                restartBtn.classList.remove('hidden');
+            }
+        }
+
+        document.querySelectorAll('.category-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const category = e.target.dataset.category;
+                startQuiz(category);
+            });
+        });
+
+        restartBtn.addEventListener('click', () => {
+            resultsDiv.classList.add('hidden');
+            restartBtn.classList.add('hidden');
+            categorySection.classList.remove('hidden');
+            heroImage.classList.add('hidden');
+            dynamicLogo.src = '{{ url_for("static", filename="logo_marvel.gif") }}';
+            setInitialBackgroundLoop();
+        });
+
+        setInitialBackgroundLoop();
+    </script>
+</body>
+</html>
